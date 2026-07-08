@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package nethub;
+
+// The backend service that owns users and message history.
+// The FastAPI gateway talks to this over gRPC.
+service MessageService {
+  // Register (or fetch) a user by name. Returns a stable user id.
+  rpc RegisterUser(RegisterUserRequest) returns (User);
+
+  // Persist a chat message and get back the stored record (with id + ts).
+  rpc StoreMessage(StoreMessageRequest) returns (Message);
+
+  // Fetch the most recent messages, newest last.
+  rpc GetHistory(GetHistoryRequest) returns (History);
+
+  // Server-streaming stats heartbeat (demonstrates streaming RPC).
+  rpc WatchStats(WatchStatsRequest) returns (stream Stats);
+}
+
+message RegisterUserRequest {
+  string name = 1;
+}
+
+message User {
+  string id = 1;
+  string name = 2;
+  int64 joined_ts = 3;
+}
+
+message StoreMessageRequest {
+  string author = 1;   // display name
+  string text = 2;
+  string source = 3;   // "websocket", "tcp", "rest", "system"
+}
+
+message Message {
+  string id = 1;
+  string author = 2;
+  string text = 3;
+  string source = 4;
+  int64 ts = 5;
+}
+
+message GetHistoryRequest {
+  int32 limit = 1;
+}
+
+message History {
+  repeated Message messages = 1;
+}
+
+message WatchStatsRequest {
+  int32 interval_ms = 1;
+}
+
+message Stats {
+  int32 total_users = 1;
+  int32 total_messages = 2;
+  int64 ts = 3;
+}
