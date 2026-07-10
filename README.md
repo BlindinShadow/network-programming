@@ -25,6 +25,10 @@ live transports, plus the gRPC channel that connects the gateway to the backend.
 
 ## Quick start
 
+> Verified on Linux (WSL2, Python 3.14): `pip install -r requirements.txt` then
+> `python -m tests.test_smoke` boots the real backend + gateway and exercises
+> every transport end-to-end — no code changes needed versus Windows.
+
 ```bash
 pip install -r requirements.txt
 
